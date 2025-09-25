@@ -1,0 +1,33 @@
+import pandas as pd
+import tabula
+
+# 7.1 Importar archivos
+estudiantes = pd.read_excel("id_estudiantes.csv", engine="openpyxl")
+asignatura = pd.read_csv("asignatura.csv", sep=';', encoding='latin-1')
+notas = tabula.read_pdf(".pdf", pages='all')[0]  # Puede variar según formato PDF
+
+# Mostrar primeras 3 filas
+print(estudiantes.head(3))
+print(asignatura.head(3))
+print(notas.head(3))
+
+# 7.2 Merge
+df_merged = clientes.merge(pedidos, on="id_cliente", how="left")
+
+# 7.3 Total de pedidos por cliente
+total_pedidos = df_merged.groupby('id_cliente').agg(
+    numero_pedidos=('id_pedido', 'count'),
+    valor_total=('valor', 'sum')
+).reset_index()
+
+# 7.4 Reemplazar NaN por 0
+total_pedidos.fillna(0, inplace=True)
+
+# 7.5 Generar reporte final
+reporte_final = estudiantes.merge(total_pedidos, on='estudiantes', how='left')
+reporte_final.fillna({'numero_pedidos': 0, 'valor_total': 0}, inplace=True)
+
+# Categoria estudiantes
+reporte_final['estudiantes'] = reporte_final['notas'].apply(lambda x: 'VIP' if x > 50 else 'activo')
+
+print(reporte_final[['nombre', 'estudiantes', 'asignatura', 'notas']])

@@ -1,0 +1,16 @@
+import pandas as pd
+
+# Serie de promedios
+data = {'   ': 4.0, 'Ana': 3.5, 'Pedro': 2.8, 'Luisa': 4.5, 'Marta': 3.0}
+serie = pd.Series(data, name="Promedios")
+
+# Estadísticas
+media = serie.mean()
+maximo = serie.max()
+minimo = serie.min()
+ordenado = serie.sort_values(ascending=False)
+
+print("Media:", media)
+print("Máximo:", maximo)
+print("Mínimo:", minimo)
+print("Ordenado:\n", ordenado)

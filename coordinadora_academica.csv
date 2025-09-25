@@ -1,0 +1,41 @@
+import pandas as pd
+
+# Cargar archivos CSV
+estudiantes = pd.read_csv("estudiantes.csv")
+sesiones = pd.read_csv("sesiones.csv")
+notas = pd.read_csv("notas.csv")
+
+# Total de sesiones asistidas y minutos por estudiante
+asistencia = sesiones[sesiones['asistencia'] == 1]
+asistencias_resumen = asistencia.groupby('id_estudiante').agg(
+    total_sesiones=('id_sesion', 'count'),
+    minutos_totales=('duracion_min', 'sum')
+).reset_index()
+
+# Promedio de notas por área
+promedio_notas = notas.groupby(['id_estudiante', 'area'])['nota'].mean().unstack()
+
+# Bandera de riesgo
+estudiantes['riesgo'] = (estudiantes['ausencias'] > 10) | (estudiantes['promedio'] < 3.0)
+
+# Calcular índice de participación
+# Sesiones totales por grado y periodo
+sesiones = sesiones.merge(estudiantes[['id', 'grado']], left_on='id_estudiante', right_on='id')
+sesiones['periodo'] = notas.set_index('id_estudiante').loc[sesiones['id_estudiante']]['periodo'].values
+
+total_sesiones_grado_periodo = sesiones.groupby(['grado', 'periodo'])['id_sesion'].nunique().reset_index()
+total_sesiones_grado_periodo.rename(columns={'id_sesion': 'sesiones_totales_grupo'}, inplace=True)
+
+# Sesiones asistidas por estudiante
+sesiones_asistidas_est = sesiones[sesiones['asistencia'] == 1]
+sesiones_por_est = sesiones_asistidas_est.groupby(['id_estudiante', 'grado', 'periodo'])['id_sesion'].count().reset_index()
+sesiones_por_est = sesiones_por_est.merge(total_sesiones_grado_periodo, on=['grado', 'periodo'], how='left')
+sesiones_por_est['indice_participacion'] = sesiones_por_est['id_sesion'] / sesiones_por_est['sesiones_totales_grupo']
+
+# Unir todos
+reporte = estudiantes.merge(asistencias_resumen, left_on='id', right_on='id_estudiante', how='left') \
+                    python -m venv examen_env --prompt examen_env
+.merge(promedio_notas, left_on='id', right_index=True, how='left') \
+                    .merge(sesiones_por_est[['id_estudiante', 'indice_participacion']], left_on='id', right_on='id_estudiante', how='left')
+
+print(reporte.head())

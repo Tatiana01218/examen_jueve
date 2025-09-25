@@ -1,0 +1,9 @@
+df.to_csv("outputs/estudiantes.csv", index=False)
+
+import pandas as pd
+
+# Leer archivo Excel
+df = pd.read_excel("data/clientes.csv", engine="openpyxl")
+
+# Mostrar primeras filas
+print(df.head())
